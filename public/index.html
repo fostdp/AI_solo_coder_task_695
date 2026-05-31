@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代畜力犁地模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .canvas-container {
+            flex: 1;
+            min-width: 600px;
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        canvas {
+            display: block;
+            border-radius: 10px;
+            background: #87CEEB;
+        }
+        .control-panel {
+            width: 320px;
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .control-group select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            font-size: 14px;
+        }
+        .value-display {
+            display: inline-block;
+            background: #667eea;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .info-panel {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+        .info-label {
+            color: #666;
+        }
+        .info-value {
+            font-weight: bold;
+            color: #333;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: #fff;
+        }
+        .history-panel {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .history-item {
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .history-item:hover {
+            background: #f0f0f0;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-running {
+            background: #38ef7d;
+            animation: pulse 1s infinite;
+        }
+        .status-stopped {
+            background: #ff6b6b;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .chart-container {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .chart-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .analysis-panel {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .analysis-title {
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+        .suggestion-item {
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+        .suggestion-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #2e7d32;
+        }
+        .suggestion-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #e65100;
+        }
+        .suggestion-info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #0d47a1;
+        }
+        .efficiency-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .efficiency-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        .two-column {
+            display: flex;
+            gap: 20px;
+        }
+        .column-left {
+            flex: 1;
+        }
+        .column-right {
+            width: 320px;
+        }
+        .plow-info {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        .plow-info-title {
+            font-weight: bold;
+            color: #7b1fa2;
+            margin-bottom: 8px;
+        }
+        .plow-feature {
+            display: inline-block;
+            background: rgba(156, 39, 176, 0.2);
+            color: #6a1b9a;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin: 2px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚜 古代畜力犁地模拟系统</h1>
+        <div class="main-content">
+            <div class="column-left">
+                <div class="canvas-container">
+                    <canvas id="plowCanvas" width="800" height="500"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">📊 角度-深度曲线 (实时)</div>
+                    <canvas id="curveCanvas" width="760" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">📈 犁耕技术演进效率对比</div>
+                    <canvas id="evolutionCanvas" width="760" height="150"></canvas>
+                </div>
+            </div>
+            <div class="column-right">
+                <div class="control-panel">
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="info-label">
+                                <span class="status-indicator status-stopped" id="statusIndicator"></span>
+                                模拟状态
+                            </span>
+                            <span class="info-value" id="simulationStatus">已停止</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">犁沟深度</span>
+                            <span class="info-value" id="depthDisplay">0 cm</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">牵引阻力</span>
+                            <span class="info-value" id="resistanceDisplay">0 N</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">前进速度</span>
+                            <span class="info-value" id="speedDisplay">0 m/s</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
+                        <div style="font-weight: bold; margin-bottom: 10px; color: #e65100;">🌾 墒情状态</div>
+                        <div class="info-item">
+                            <span class="info-label">墒情等级</span>
+                            <span class="info-value" id="moistureCondition">✅ 最适墒情</span>
+                        </div>
+                    </div>
+
+                    <div class="info-panel" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                        <div style="font-weight: bold; margin-bottom: 10px; color: #2e7d32;">📐 沟形几何参数</div>
+                        <div class="info-item">
+                            <span class="info-label">沟口宽度</span>
+                            <span class="info-value" id="widthDisplay">0 cm</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">截面积</span>
+                            <span class="info-value" id="areaDisplay">0 cm²</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">翻土率</span>
+                            <span class="info-value" id="turningDisplay">0 %</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">地表粗糙度</span>
+                            <span class="info-value" id="roughnessDisplay">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">每米土方量</span>
+                            <span class="info-value" id="volumeDisplay">0 m³/m</span>
+                        </div>
+                    </div>
+
+                    <div class="plow-info">
+                        <div class="plow-info-title">🏛️ 古代犁具信息</div>
+                        <div class="info-item">
+                            <span class="info-label">犁具名称</span>
+                            <span class="info-value" id="plowName">唐代曲辕犁</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">朝代</span>
+                            <span class="info-value" id="plowDynasty">唐代</span>
+                        </div>
+                        <div id="plowFeatures"></div>
+                    </div>
+
+                    <div class="analysis-panel">
+                        <div class="analysis-title">⚡ 耕作效率分析</div>
+                        <div class="info-item">
+                            <span class="info-label">综合效率</span>
+                            <span class="info-value" id="overallEfficiency">0%</span>
+                        </div>
+                        <div class="efficiency-bar">
+                            <div class="efficiency-fill" id="efficiencyBar" style="width: 0%"></div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">有效拉力</span>
+                            <span class="info-value" id="effectiveForce">0 N</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">能耗</span>
+                            <span class="info-value" id="energyConsumption">0 kJ/h</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">质量评分</span>
+                            <span class="info-value" id="qualityScore">0</span>
+                        </div>
+                        <div id="suggestionsContainer"></div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>🏛️ 犁具类型</label>
+                        <select id="plowType">
+                            <option value="huangdi_plow">黄帝犁 (上古时期)</option>
+                            <option value="xia_plow">夏代犁 (夏代)</option>
+                            <option value="zhou_plow">周代犁 (周代)</option>
+                            <option value="han_plow">汉代直辕犁 (汉代)</option>
+                            <option value="wei_jin_plow">魏晋犁 (魏晋)</option>
+                            <option value="tang_plow" selected>唐代曲辕犁 (唐代)</option>
+                            <option value="song_plow">宋代犁 (宋代)</option>
+                            <option value="ming_qing_plow">明清犁 (明清)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>🐂 牲畜拉力: <span class="value-display" id="forceValue">500</span> N</label>
+                        <input type="range" id="animalForce" min="100" max="1500" value="500">
+                    </div>
+
+                    <div class="control-group">
+                        <label>⚙️ 犁铧角度: <span class="value-display" id="angleValue">25</span>°</label>
+                        <input type="range" id="plowAngle" min="10" max="45" value="25">
+                    </div>
+
+                    <div class="control-group">
+                        <label>💧 土壤湿度: <span class="value-display" id="moistureValue">18</span>%</label>
+                        <input type="range" id="soilMoisture" min="5" max="40" value="18">
+                    </div>
+
+                    <div class="control-group">
+                        <label>🌱 土壤类型</label>
+                        <select id="soilType">
+                            <option value="sandy">砂质土</option>
+                            <option value="loam" selected>壤土</option>
+                            <option value="clay">粘质土</option>
+                            <option value="heavy">重粘土</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-primary" id="startBtn">开始/暂停</button>
+                        <button class="btn-secondary" id="resetBtn">重置</button>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-success" id="saveBtn">💾 保存参数</button>
+                        <button class="btn-secondary" id="analyzeBtn">📊 分析</button>
+                    </div>
+
+                    <div class="control-group">
+                        <label>📋 历史记录</label>
+                        <div class="history-panel" id="historyPanel">
+                            <div style="color: #999; text-align: center;">暂无记录</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="plow-framework.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
